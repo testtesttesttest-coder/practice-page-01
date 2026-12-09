@@ -8,7 +8,7 @@
     <title>2026年琵琶ちゃぷアワード 視聴者投票</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
 
@@ -56,7 +56,11 @@
           var(--bg);
         background-size: 220px 220px, 260px 260px, 180px 180px, auto;
         color: var(--ink);
-        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        /* 数字・英字と和文の字体を揃えるため、本文も明朝に統一する
+           （ゴシック混植だと欧文・数字だけ字形とベースラインが浮いて見えた）。
+           PC・スマホ共通でこの指定が効く */
+        font-family: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+        font-weight: 500;
         line-height: 1.75;
         -webkit-font-smoothing: antialiased;
       }
@@ -180,7 +184,7 @@
       .hero p.lead { position: relative; font-size: 15.5px; color: var(--ink-2); margin: 0 0 24px; max-width: 36em; }
       .hero p.lead b { color: var(--ink); }
 
-      .hero-meta { position: relative; display: flex; flex-wrap: wrap; gap: 10px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+      .hero-meta { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
       .hero-meta span {
         background: rgba(0,0,0,.38);
         border: 1px solid rgba(212,175,55,.45);
@@ -557,6 +561,37 @@
       .hero-ornament { margin-bottom: 22px; font-size: 12px; }
       .hero-ornament::before, .hero-ornament::after { flex-basis: 72px; }
       .hero p.lead { line-height: 1.9; margin-bottom: 26px; }
+      /* 1項目から投票できる案内（投票期限・結果発表の上）
+         以前の金色ベタ塗りの帯はPCで目立ちすぎたため、細い金の枠線と
+         淡い金の地に落とし、ヒーローの装飾に馴染む控えめな帯にする。
+         文字色はタイトルの金グラデーション（前半の金色）に合わせる */
+      .hero-callout {
+        position: relative;
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+        gap: 4px 12px;
+        text-align: center;
+        margin: 0 0 20px;
+        padding: 11px 20px;
+        background: rgba(212, 175, 55, 0.07);
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        border-radius: 999px;
+        color: var(--ink);
+      }
+      .hero-callout-main {
+        font-size: clamp(15.5px, 4vw, 18px);
+        font-weight: 700;
+        letter-spacing: .05em;
+        line-height: 1.5;
+        background: linear-gradient(100deg, #f9e7ae 0%, #f6d47a 34%, #d9b545 58%, #ffe9a8 84%, #e9c860 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        filter: drop-shadow(0 1px 8px rgba(212, 175, 55, 0.22));
+      }
+      @media (max-width: 560px) {
+        .hero-callout { padding: 10px 16px; margin-bottom: 18px; }
+      }
       .hero-meta span {
         background: rgba(255, 255, 255, 0.03);
         border-color: rgba(212, 175, 55, 0.32);
@@ -616,6 +651,8 @@
       .card:hover { border-color: rgba(246,212,122,.55); box-shadow: 0 8px 24px rgba(0,0,0,.32); }
 
       /* ---------- Combobox ---------- */
+      .combo { position: relative; }
+      .combo > input[type="text"] { scroll-margin-top: 18px; scroll-margin-bottom: 24px; }
       .combo-list {
         background: #191a20;
         border: 1px solid rgba(212, 175, 55, 0.65);
@@ -624,6 +661,22 @@
         box-shadow: 0 24px 54px rgba(0,0,0,.6);
         scrollbar-width: thin;
         scrollbar-color: var(--gold-deep) transparent;
+        /* リスト内フリックでページ側がスクロールしないようにする */
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        overflow-y: auto;
+      }
+      /* スマホ／タッチ環境：キーボード表示中でも候補がキーボードの上に
+         収まるよう高さを抑え、リスト単独でスクロールできるようにする。
+         PC（広い画面・マウス）の最大高さと操作感は変えない。
+         JSが visualViewport から実測した高さを --combo-max-h に入れた
+         場合はそちらを優先する。 */
+      @media (max-width: 700px), (pointer: coarse) {
+        .combo-list {
+          max-height: var(--combo-max-h, min(300px, 42vh));
+          max-height: var(--combo-max-h, min(300px, 42dvh));
+        }
       }
       .combo-list::-webkit-scrollbar { width: 8px; }
       .combo-list::-webkit-scrollbar-thumb { background: var(--gold-deep); border-radius: 999px; }
@@ -784,6 +837,9 @@
           <h1><span class="year">2026年</span><br /><span class="gold">琵琶ちゃぷアワード</span><br />視聴者投票</h1>
           <div class="hero-ornament" aria-hidden="true">✦ ✦ ✦</div>
           <p class="lead">今年も<b>琵琶ちゃぷ</b>を応援してくださりありがとうございました！　2026年の琵琶ちゃぷを象徴する動画や言葉、二人の「今年の漢字」などを年末に決めます。今年は視聴者の皆さんの意見も聞かせてください！</p>
+          <div class="hero-callout">
+            <span class="hero-callout-main">1項目から投票OK！<br />気軽に投票してね！</span>
+          </div>
           <div class="hero-meta">
             <span><b>投票期限</b>2026年12月20日（日）</span>
             <span><b>結果発表</b>年末の振り返り動画にて</span>
@@ -823,11 +879,11 @@
           </section>
 
           <!-- Q2 -->
-          <section class="q" id="q2" data-required="true">
+          <section class="q" id="q2">
             <div class="q-head">
               <div class="q-num">二</div>
               <div>
-                <h2>琵琶ちゃぷ以外の2026年のフェイバリット動画は？<span class="req">必須</span></h2>
+                <h2>琵琶ちゃぷ以外の2026年のフェイバリット動画は？<span class="any">任意</span></h2>
                 <p class="sub">2026年に投稿された琵琶ちゃぷ以外の動画の中から、”あなたが思う”フェイバリット動画を1つ選んでください。<br />※タイトルを一部入力すると候補が出ます。</p>
               </div>
             </div>
@@ -1095,6 +1151,63 @@
         return v === "" || KANJI_ONE_RE.test(v);
       }
 
+      /* ----- combobox：スマホでの候補リスト表示の調整 -----
+         ・キーボード表示中は visualViewport の可視領域から
+           「入力欄の下〜画面下端」の実寸を測り、リストの最大高さを
+           CSS変数 --combo-max-h に入れてキーボードの上に収める
+         ・フォーカス時は入力欄が画面上方に来るよう少し待ってから
+           スクロール位置を調整する（キーボードの出現を待つため）
+         ・リスト操作中（タッチ／マウスで触っている間）は
+           blur でリストが閉じないよう印を付ける
+         PCでは従来どおり（最大高さの上書きはしない） */
+      function isCoarseCombo() {
+        return window.innerWidth <= 700 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      }
+      function fitComboList(list, input) {
+        if (!isCoarseCombo()) { list.style.removeProperty("--combo-max-h"); return; }
+        var vv = window.visualViewport;
+        var avail;
+        if (vv) {
+          var rect = input.getBoundingClientRect();
+          /* getBoundingClientRect はレイアウトviewport基準、vv.offsetTopで可視領域に換算 */
+          var bottomInView = rect.bottom - (vv.offsetTop || 0);
+          avail = vv.height - bottomInView - 22;
+        } else {
+          avail = window.innerHeight * 0.42;
+        }
+        var h = Math.floor(Math.max(150, Math.min(320, avail)));
+        list.style.setProperty("--combo-max-h", h + "px");
+      }
+      function scrollComboIntoView(input) {
+        if (!isCoarseCombo()) return;
+        window.setTimeout(function () {
+          try { input.scrollIntoView({ block: "start", behavior: "smooth" }); }
+          catch (e) { input.scrollIntoView(); }
+        }, 320);
+      }
+      function guardComboList(list) {
+        if (list.getAttribute("data-guard")) return;
+        list.setAttribute("data-guard", "1");
+        function on() { list.setAttribute("data-touching", "1"); }
+        function off() { window.setTimeout(function () { list.removeAttribute("data-touching"); }, 350); }
+        list.addEventListener("touchstart", on, { passive: true });
+        list.addEventListener("touchmove", on, { passive: true });
+        list.addEventListener("touchend", off, { passive: true });
+        list.addEventListener("mousedown", on);
+        list.addEventListener("mouseup", off);
+        /* リストの上でホイール／フリックしてもページへ伝播させない
+           （overscroll-behavior の効かない環境向けの保険） */
+        list.addEventListener("wheel", function (e) { e.stopPropagation(); }, { passive: true });
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", function () {
+          document.querySelectorAll(".combo-list:not([hidden])").forEach(function (list) {
+            var input = list.closest(".combo") ? list.closest(".combo").querySelector("input") : null;
+            if (input) fitComboList(list, input);
+          });
+        });
+      }
+
       /* ----- Q1: best video combobox ----- */
       var BEST_VIDEOS = [
         { t: "ダンガンロンパ 希望の学園と絶望の高校生　実況シリーズ", d: "2025-12-25", d2: "2026-03-20", s: true, k: "ダンロン ダンガンロンパ 希望の学園と絶望の高校生" },
@@ -1225,6 +1338,8 @@
         }
         bestList.hidden = false;
         bestSearch.setAttribute("aria-expanded", "true");
+        guardComboList(bestList);
+        fitComboList(bestList, bestSearch);
       }
       function setBestActive(i) {
         bestItems.forEach(function (it, j) { it.el.classList.toggle("active", j === i); });
@@ -1258,8 +1373,10 @@
         }
         renderBestList();
       });
-      bestSearch.addEventListener("focus", function () { renderBestList(); });
-      bestSearch.addEventListener("blur", function () { setTimeout(closeBestList, 120); });
+      bestSearch.addEventListener("focus", function () { renderBestList(); scrollComboIntoView(bestSearch); });
+      bestSearch.addEventListener("blur", function () {
+        setTimeout(function () { if (bestList.getAttribute("data-touching")) return; closeBestList(); }, 120);
+      });
       bestSearch.addEventListener("keydown", function (e) {
         if (bestList.hidden) return;
         if (e.key === "ArrowDown") { e.preventDefault(); setBestActive(Math.min(bestActive + 1, bestItems.length - 1)); }
@@ -1362,6 +1479,8 @@
           }
           list.hidden = false;
           search.setAttribute("aria-expanded", "true");
+          guardComboList(list);
+          fitComboList(list, search);
         }
         function setActive(i) {
           items.forEach(function (it, j) { it.el.classList.toggle("active", j === i); });
@@ -1395,8 +1514,10 @@
           }
           renderList();
         });
-        search.addEventListener("focus", function () { renderList(); });
-        search.addEventListener("blur", function () { setTimeout(closeList, 120); });
+        search.addEventListener("focus", function () { renderList(); scrollComboIntoView(search); });
+        search.addEventListener("blur", function () {
+          setTimeout(function () { if (list.getAttribute("data-touching")) return; closeList(); }, 120);
+        });
         search.addEventListener("keydown", function (e) {
           if (list.hidden) return;
           if (e.key === "ArrowDown") { e.preventDefault(); setActive(Math.min(active + 1, items.length - 1)); }
@@ -1525,7 +1646,6 @@
           if (!ok && !firstInvalid) firstInvalid = q;
         }
         mark("q1", !!state.best);
-        mark("q2", !!state.outsideVideo);
         mark("q5", kanjiOk("kanjiNanako"));
         mark("q6", kanjiOk("kanjiNusuke"));
 
